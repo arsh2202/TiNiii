@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Am Sorry TiNi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%;
+    background: radial-gradient(circle at 50% 20%, #3a0d1e 0%, #1a0510 55%, #0d0208 100%);
+    font-family: 'Poppins', sans-serif;
+    overflow-x: hidden;
+    color: #fff;
+  }
+  #stage {
+    position: relative;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 30px 20px;
+    text-align: center;
+  }
+
+  /* floating background hearts */
+  .bg-heart {
+    position: fixed;
+    bottom: -10%;
+    font-size: 20px;
+    opacity: 0.35;
+    animation: floatUp linear infinite;
+    pointer-events: none;
+    filter: drop-shadow(0 0 6px rgba(255,90,130,0.5));
+  }
+  @keyframes floatUp {
+    0% { transform: translateY(0) translateX(0) rotate(0deg); opacity: 0; }
+    10% { opacity: 0.4; }
+    100% { transform: translateY(-115vh) translateX(20px) rotate(25deg); opacity: 0; }
+  }
+
+  /* main heart */
+  .heart-wrap {
+    position: relative;
+    width: 140px; height: 130px;
+    margin-bottom: 10px;
+    animation: pop 0.9s cubic-bezier(.17,.89,.32,1.49) both, beat 1.6s ease-in-out 0.9s infinite;
+  }
+  .heart {
+    position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+  }
+  .heart svg { width: 100%; height: 100%; filter: drop-shadow(0 0 18px rgba(255, 60, 110, 0.65)); }
+
+  @keyframes pop {
+    0% { transform: scale(0) rotate(-15deg); opacity: 0; }
+    60% { transform: scale(1.15) rotate(4deg); opacity: 1; }
+    100% { transform: scale(1) rotate(0deg); opacity: 1; }
+  }
+  @keyframes beat {
+    0%, 100% { transform: scale(1); }
+    15% { transform: scale(1.12); }
+    30% { transform: scale(0.98); }
+    45% { transform: scale(1.08); }
+    60% { transform: scale(1); }
+  }
+
+  .title {
+    font-family: 'Dancing Script', cursive;
+    font-size: clamp(2.4rem, 9vw, 4.2rem);
+    font-weight: 700;
+    letter-spacing: 1px;
+    margin: 6px 0 4px;
+    background: linear-gradient(90deg, #ff9fc0, #ff5c8a 45%, #ffd3a8);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    opacity: 0;
+    animation: fadeSlide 1s ease forwards 0.7s;
+    text-shadow: 0 0 30px rgba(255,120,160,0.25);
+  }
+  .subtitle {
+    font-size: 0.95rem;
+    opacity: 0;
+    color: #ffd3e0;
+    letter-spacing: 0.5px;
+    margin-bottom: 30px;
+    animation: fadeSlide 1s ease forwards 1.2s;
+  }
+  @keyframes fadeSlide {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .question-box {
+    opacity: 0;
+    animation: fadeSlide 1s ease forwards 1.8s;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .question {
+    font-size: clamp(1.15rem, 4vw, 1.6rem);
+    font-weight: 600;
+    margin-bottom: 26px;
+    color: #ffeef2;
+  }
+
+  .btn-row {
+    position: relative;
+    display: flex;
+    gap: 22px;
+    justify-content: center;
+    align-items: center;
+    min-height: 70px;
+    width: 100%;
+  }
+
+  button {
+    font-family: 'Poppins', sans-serif;
+    font-weight: 600;
+    font-size: 1rem;
+    padding: 14px 34px;
+    border-radius: 50px;
+    border: none;
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  #yesBtn {
+    background: linear-gradient(135deg, #ff6f9c, #ff3d6e);
+    color: #fff;
+    box-shadow: 0 6px 20px rgba(255, 61, 110, 0.45);
+  }
+  #yesBtn:hover { transform: scale(1.07); box-shadow: 0 8px 26px rgba(255, 61, 110, 0.6); }
+
+  #noBtn {
+    background: rgba(255,255,255,0.08);
+    color: #ffdce6;
+    border: 1.5px solid rgba(255,255,255,0.35);
+    position: relative;
+    z-index: 80;
+  }
+  .no-fixed {
+    position: fixed !important;
+  }
+
+  .toast {
+    position: fixed;
+    top: 24%;
+    left: 50%;
+    transform: translate(-50%,-50%) scale(0);
+    font-family: 'Dancing Script', cursive;
+    font-size: clamp(1.7rem, 6vw, 2.8rem);
+    font-weight: 700;
+    color: #ffb3cf;
+    text-shadow: 0 0 20px rgba(255,90,140,0.85), 0 0 44px rgba(255,60,120,0.5);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 70;
+    white-space: nowrap;
+  }
+  .toast.show {
+    animation: textBloom 1.9s ease forwards;
+  }
+  @keyframes textBloom {
+    0%   { transform: translate(-50%,-50%) scale(0) rotate(-8deg); opacity: 0; }
+    30%  { transform: translate(-50%,-50%) scale(1.25) rotate(3deg); opacity: 1; }
+    50%  { transform: translate(-50%,-50%) scale(0.94) rotate(-2deg); opacity: 1; }
+    70%  { transform: translate(-50%,-50%) scale(1.06) rotate(0deg); opacity: 1; }
+    100% { transform: translate(-50%,-50%) scale(1); opacity: 0; }
+  }
+
+  #roseCanvas {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100vw; height: 100vh;
+    pointer-events: none;
+    z-index: 45;
+  }
+
+  .burst-heart {
+    position: fixed;
+    transform: translate(-50%,-50%);
+    z-index: 46;
+    pointer-events: none;
+    animation-name: burstFly;
+    animation-timing-function: ease-out;
+    animation-fill-mode: forwards;
+    filter: drop-shadow(0 0 6px rgba(255,90,140,0.7));
+  }
+  @keyframes burstFly {
+    0%   { transform: translate(-50%,-50%) translate(0,0) scale(0.3) rotate(0deg); opacity: 0; }
+    14%  { opacity: 1; }
+    100% { transform: translate(-50%,-50%) translate(var(--tx), var(--ty)) scale(1.15) rotate(30deg); opacity: 0; }
+  }
+
+  .field-flower {
+    position: fixed;
+    z-index: 44;
+    pointer-events: none;
+    opacity: 0;
+    animation-name: flowerBloomPop;
+    animation-timing-function: ease-out;
+    animation-fill-mode: forwards;
+    filter: drop-shadow(0 0 5px rgba(255,120,170,0.5));
+  }
+  @keyframes flowerBloomPop {
+    0%   { transform: scale(0) rotate(-25deg); opacity: 0; }
+    45%  { transform: scale(1.2) rotate(6deg); opacity: 1; }
+    65%  { transform: scale(1) rotate(0deg); opacity: 1; }
+    100% { transform: scale(1) rotate(0deg); opacity: 0; }
+  }
+
+  .second-question {
+    display: none;
+    max-width: 480px;
+    margin: 22px auto 0;
+    text-align: center;
+  }
+  .second-question.show { display: block; animation: revealBloom 0.9s cubic-bezier(.2,.9,.3,1.2) forwards; }
+  .second-question .question {
+    margin-bottom: 20px;
+  }
+
+  .final-text {
+    display: none;
+    font-family: 'Dancing Script', cursive;
+    font-size: clamp(2.4rem, 10vw, 4.6rem);
+    font-weight: 700;
+    color: #ff9fc0;
+    text-align: center;
+    margin-top: 26px;
+    text-shadow: 0 0 30px rgba(255,90,140,0.7);
+  }
+  .final-text.show { display: block; animation: revealBloom 1.1s cubic-bezier(.2,.9,.3,1.2) forwards; }
+
+  .panda-popup {
+    position: fixed;
+    bottom: 8%;
+    left: 50%;
+    transform: translateX(-50%) scale(0);
+    z-index: 75;
+    text-align: center;
+    pointer-events: none;
+    opacity: 0;
+  }
+  .panda-popup.show {
+    animation: pandaPop 1.8s ease forwards;
+  }
+  @keyframes pandaPop {
+    0%   { transform: translateX(-50%) scale(0) rotate(-8deg); opacity: 0; }
+    28%  { transform: translateX(-50%) scale(1.15) rotate(4deg); opacity: 1; }
+    50%  { transform: translateX(-50%) scale(0.95) rotate(-2deg); opacity: 1; }
+    72%  { transform: translateX(-50%) scale(1.05) rotate(0deg); opacity: 1; }
+    100% { transform: translateX(-50%) scale(1); opacity: 0; }
+  }
+  .panda-popup .bubble {
+    background: rgba(255,255,255,0.96);
+    color: #7a2d45;
+    padding: 8px 16px;
+    border-radius: 14px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    margin-bottom: 8px;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.3);
+    position: relative;
+    display: inline-block;
+    white-space: nowrap;
+  }
+  .panda-popup .bubble::after {
+    content: '';
+    position: absolute;
+    bottom: -8px;
+    left: 50%;
+    transform: translateX(-50%);
+    border-width: 8px 8px 0;
+    border-style: solid;
+    border-color: rgba(255,255,255,0.96) transparent transparent transparent;
+  }
+  .panda-popup .panda-emoji {
+    font-size: 3rem;
+    filter: drop-shadow(0 4px 10px rgba(0,0,0,0.4));
+  }
+
+  .reveal {
+    display: none;
+    max-width: 560px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,150,180,0.3);
+    border-radius: 22px;
+    padding: 34px 28px;
+    margin-top: 10px;
+    backdrop-filter: blur(6px);
+  }
+  .reveal.show { display: block; animation: revealBloom 1s cubic-bezier(.2,.9,.3,1.2) forwards; }
+  @keyframes revealBloom {
+    0%   { transform: scale(0) rotate(-6deg); opacity: 0; }
+    55%  { transform: scale(1.07) rotate(2deg); opacity: 1; }
+    100% { transform: scale(1) rotate(0deg); opacity: 1; }
+  }
+  .reveal .heart-small {
+    font-size: 2rem;
+    margin-bottom: 14px;
+  }
+  .reveal p {
+    font-size: 1.05rem;
+    line-height: 1.85;
+    color: #ffeef2;
+    text-align: left;
+    white-space: pre-line;
+    margin: 0;
+  }
+  .reveal .signoff {
+    margin-top: 22px;
+    font-family: 'Dancing Script', cursive;
+    font-size: 1.8rem;
+    color: #ff9fc0;
+    text-align: right;
+  }
+</style>
+</head>
+<body>
+
+<div id="stage">
+
+  <div class="heart-wrap">
+    <div class="heart">
+      <svg viewBox="0 0 100 90" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="heartGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#ff8fae"/>
+            <stop offset="100%" stop-color="#ff3d6e"/>
+          </linearGradient>
+        </defs>
+        <path d="M50 85 C 10 55, -5 25, 20 10 C 38 -2, 50 12, 50 22 C 50 12, 62 -2, 80 10 C 105 25, 90 55, 50 85 Z" fill="url(#heartGrad)"/>
+      </svg>
+    </div>
+  </div>
+
+  <div class="title">AM SORRY TINI</div>
+  <div class="subtitle">this needs just a second of your heart&hellip;</div>
+
+  <div class="question-box" id="questionBox">
+    <div class="question">Will you forgive me?</div>
+    <div class="btn-row" id="btnRow">
+      <button id="yesBtn">Yes 💗</button>
+      <button id="noBtn">No</button>
+    </div>
+  </div>
+
+  <div class="reveal" id="reveal">
+    <div class="heart-small">💗</div>
+    <p id="revealText"></p>
+    <div class="signoff">— always yours</div>
+  </div>
+
+  <div class="second-question" id="secondQuestion">
+    <div class="question">To maaf kardiyaa naa hehe</div>
+    <div class="btn-row">
+      <button id="finalYesBtn">Yes 💗</button>
+      <button id="ofcYesBtn">Ofc Yes 💕</button>
+    </div>
+  </div>
+
+  <div class="final-text" id="finalText">I LOVE you TiNi ❤️</div>
+
+</div>
+
+<canvas id="roseCanvas"></canvas>
+
+<div class="toast" id="toast">please na TiNi maf kardoo naa</div>
+
+<div class="panda-popup" id="pandaPopup">
+  <div class="bubble">please select yes TiNi</div>
+  <div class="panda-emoji">🐼</div>
+</div>
+
+<script>
+// floating background hearts
+const stage = document.body;
+const heartSymbols = ['❤','💗','💕','♥'];
+for (let i = 0; i < 18; i++) {
+  const h = document.createElement('div');
+  h.className = 'bg-heart';
+  h.textContent = heartSymbols[Math.floor(Math.random() * heartSymbols.length)];
+  h.style.left = Math.random() * 100 + 'vw';
+  h.style.animationDuration = (7 + Math.random() * 8) + 's';
+  h.style.animationDelay = (Math.random() * 8) + 's';
+  h.style.fontSize = (14 + Math.random() * 18) + 'px';
+  stage.appendChild(h);
+}
+
+const noBtn = document.getElementById('noBtn');
+const yesBtn = document.getElementById('yesBtn');
+const btnRow = document.getElementById('btnRow');
+const toast = document.getElementById('toast');
+const questionBox = document.getElementById('questionBox');
+const reveal = document.getElementById('reveal');
+const revealText = document.getElementById('revealText');
+
+let toastTimer = null;
+function bloomText(text) {
+  toast.textContent = text;
+  toast.classList.remove('show');
+  void toast.offsetWidth; // force reflow so the animation restarts every time
+  toast.classList.add('show');
+}
+
+const pandaPopup = document.getElementById('pandaPopup');
+function showPanda() {
+  pandaPopup.classList.remove('show');
+  void pandaPopup.offsetWidth; // force reflow so it retriggers every time
+  pandaPopup.classList.add('show');
+}
+
+function dodge() {
+  // On the very first interaction, move the button itself out to <body> so it's no longer
+  // a descendant of the fading-in question box — some browsers keep a fixed-position child
+  // invisible until its ancestor's own fade-in animation finishes, which was hiding it.
+  if (noBtn.parentElement !== document.body) {
+    const rect = noBtn.getBoundingClientRect();
+    document.body.appendChild(noBtn);
+    noBtn.classList.add('no-fixed');
+    noBtn.style.left = rect.left + 'px';
+    noBtn.style.top = rect.top + 'px';
+    noBtn.style.opacity = '1';
+  }
+
+  const btnWidth = noBtn.offsetWidth;
+  const btnHeight = noBtn.offsetHeight;
+  const margin = 20;
+  const maxX = window.innerWidth - btnWidth - margin;
+  const maxY = window.innerHeight - btnHeight - margin;
+  const newX = Math.max(margin, Math.random() * maxX);
+  const newY = Math.max(margin, Math.random() * maxY);
+  noBtn.style.left = newX + 'px';
+  noBtn.style.top = newY + 'px';
+
+  bloomText('please na TiNi');
+  showPanda();
+}
+
+// Pointer events unify mouse, touch, and pen so it reliably dodges on every device,
+// every single time — it never disappears or stops working after the first attempt.
+noBtn.addEventListener('pointerenter', dodge);
+noBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); dodge(); });
+noBtn.addEventListener('click', (e) => { e.preventDefault(); dodge(); });
+noBtn.addEventListener('focus', dodge);
+
+// keep it from getting stuck offscreen on resize
+window.addEventListener('resize', () => {
+  if (noBtn.classList.contains('no-fixed')) {
+    const maxX = window.innerWidth - noBtn.offsetWidth - 20;
+    const maxY = window.innerHeight - noBtn.offsetHeight - 20;
+    noBtn.style.left = Math.min(parseFloat(noBtn.style.left)||0, maxX) + 'px';
+    noBtn.style.top = Math.min(parseFloat(noBtn.style.top)||0, maxY) + 'px';
+  }
+});
+
+// ---------- Heart burst ----------
+function spawnHeartBurst(count) {
+  const cx = window.innerWidth / 2;
+  const cy = window.innerHeight * 0.55;
+  for (let i = 0; i < count; i++) {
+    const el = document.createElement('div');
+    el.className = 'burst-heart';
+    el.textContent = heartSymbols[Math.floor(Math.random() * heartSymbols.length)];
+    const isBig = Math.random() < 0.3;
+    const angle = Math.random() * Math.PI * 2;
+    const dist = isBig ? 180 + Math.random() * 420 : 120 + Math.random() * 320;
+    const tx = Math.cos(angle) * dist;
+    const ty = Math.sin(angle) * dist - 60;
+    el.style.setProperty('--tx', tx + 'px');
+    el.style.setProperty('--ty', ty + 'px');
+    el.style.left = cx + 'px';
+    el.style.top = cy + 'px';
+    el.style.fontSize = isBig ? (48 + Math.random() * 46) + 'px' : (16 + Math.random() * 24) + 'px';
+    el.style.animationDuration = (1.3 + Math.random() * 1.3) + 's';
+    el.style.animationDelay = (Math.random() * 0.5) + 's';
+    document.body.appendChild(el);
+    el.addEventListener('animationend', () => el.remove());
+  }
+}
+
+// ---------- Flower field burst ----------
+const flowerSymbols = ['🌸', '🌺', '🌷', '🌹'];
+function spawnFlowerField(count, opts) {
+  opts = opts || {};
+  const slow = !!opts.slow;
+  for (let i = 0; i < count; i++) {
+    const el = document.createElement('div');
+    el.className = 'field-flower';
+    el.textContent = flowerSymbols[Math.floor(Math.random() * flowerSymbols.length)];
+    el.style.left = (Math.random() * 100) + 'vw';
+    el.style.top = (Math.random() * 100) + 'vh';
+    el.style.fontSize = (16 + Math.random() * 26) + 'px';
+    el.style.animationDuration = slow ? (3.4 + Math.random() * 1.6) + 's' : (2 + Math.random() * 0.8) + 's';
+    el.style.animationDelay = slow ? (Math.random() * 2.4) + 's' : (Math.random() * 0.7) + 's';
+    document.body.appendChild(el);
+    el.addEventListener('animationend', () => el.remove());
+  }
+}
+
+// ---------- Rose bloom (canvas, with stem + leaves) ----------
+const roseCanvas = document.getElementById('roseCanvas');
+const rctx = roseCanvas.getContext('2d');
+function resizeRoseCanvas() {
+  roseCanvas.width = window.innerWidth;
+  roseCanvas.height = window.innerHeight;
+}
+window.addEventListener('resize', resizeRoseCanvas);
+resizeRoseCanvas();
+
+function drawPetal(ctx, len, width, hue, lightness, alpha) {
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.bezierCurveTo(-width, -len * 0.35, -width * 0.7, -len * 0.85, 0, -len);
+  ctx.bezierCurveTo(width * 0.7, -len * 0.85, width, -len * 0.35, 0, 0);
+  ctx.closePath();
+  const grad = ctx.createLinearGradient(0, 0, 0, -len);
+  grad.addColorStop(0, `hsla(${hue}, 78%, ${lightness - 16}%, ${alpha})`);
+  grad.addColorStop(1, `hsla(${hue + 6}, 85%, ${lightness + 14}%, ${alpha})`);
+  ctx.fillStyle = grad;
+  ctx.fill();
+  ctx.lineWidth = 0.6;
+  ctx.strokeStyle = `hsla(${hue}, 55%, 25%, ${alpha * 0.35})`;
+  ctx.stroke();
+}
+
+function runRoseBloom(durationMs) {
+  const cx = window.innerWidth / 2;
+  const cy = window.innerHeight * 0.4;
+  const maxLen = Math.min(window.innerWidth, window.innerHeight) * 0.16;
+  const stemLen = Math.min(window.innerHeight * 0.3, 260);
+  const rings = [
+    { count: 5, lenScale: 1.0,  rotOffset: 0,    delay: 300 },
+    { count: 6, lenScale: 0.72, rotOffset: 0.5,  delay: 500 },
+    { count: 7, lenScale: 0.46, rotOffset: 0.25, delay: 700 }
+  ];
+  const hue = 338; // rose pink
+  const start = performance.now();
+
+  function frame(now) {
+    const elapsed = now - start;
+    rctx.clearRect(0, 0, roseCanvas.width, roseCanvas.height);
+
+    let overallAlpha = 1;
+    if (elapsed > durationMs - 500) {
+      overallAlpha = Math.max(0, 1 - (elapsed - (durationMs - 500)) / 500);
+    }
+
+    // stem grows first, straight up from below into place
+    const stemT = Math.min(1, elapsed / 500);
+    const easedStemT = 1 - Math.pow(1 - stemT, 2);
+    const curStemLen = stemLen * easedStemT;
+
+    rctx.save();
+    rctx.translate(cx, cy);
+
+    rctx.beginPath();
+    rctx.moveTo(0, 0);
+    rctx.quadraticCurveTo(6, curStemLen * 0.5, -4, curStemLen);
+    rctx.strokeStyle = `hsla(140, 45%, 28%, ${overallAlpha * 0.9})`;
+    rctx.lineWidth = 4;
+    rctx.lineCap = 'round';
+    rctx.stroke();
+
+    // two leaves along the stem
+    if (easedStemT > 0.3) {
+      const leafAlpha = overallAlpha * Math.min(1, (easedStemT - 0.3) / 0.4);
+      [ -1, 1 ].forEach((side, idx) => {
+        const ly = curStemLen * (0.42 + idx * 0.18);
+        rctx.save();
+        rctx.translate(side * 2, ly);
+        rctx.rotate(side * 0.7);
+        rctx.beginPath();
+        rctx.moveTo(0, 0);
+        rctx.quadraticCurveTo(side * 26, -10, side * 34, 4);
+        rctx.quadraticCurveTo(side * 26, 12, 0, 0);
+        rctx.closePath();
+        rctx.fillStyle = `hsla(140, 40%, 32%, ${leafAlpha})`;
+        rctx.fill();
+        rctx.restore();
+      });
+    }
+    rctx.restore();
+
+    // petals sit at the top of the stem
+    rctx.save();
+    rctx.translate(cx, cy);
+
+    rings.forEach(ring => {
+      const t = Math.min(1, Math.max(0, (elapsed - ring.delay) / 900));
+      const openT = 1 - Math.pow(1 - t, 3);
+      if (openT <= 0) return;
+      const len = maxLen * ring.lenScale * openT;
+      for (let i = 0; i < ring.count; i++) {
+        const angle = (i / ring.count) * Math.PI * 2 + ring.rotOffset + elapsed * 0.00006;
+        rctx.save();
+        rctx.rotate(angle + Math.PI);
+        drawPetal(rctx, len, len * 0.34, hue, 52, overallAlpha * 0.94);
+        rctx.restore();
+      }
+    });
+
+    // center
+    const centerT = Math.min(1, Math.max(0, (elapsed - 300) / 500));
+    rctx.beginPath();
+    rctx.arc(0, 0, 10 * centerT, 0, Math.PI * 2);
+    rctx.fillStyle = `hsla(48, 85%, 62%, ${overallAlpha})`;
+    rctx.shadowColor = `hsla(48, 100%, 70%, ${overallAlpha})`;
+    rctx.shadowBlur = 14;
+    rctx.fill();
+    rctx.restore();
+
+    if (elapsed < durationMs) {
+      requestAnimationFrame(frame);
+    } else {
+      rctx.clearRect(0, 0, roseCanvas.width, roseCanvas.height);
+    }
+  }
+  requestAnimationFrame(frame);
+}
+
+const message = "I'm sorry, TiNi. I know I made a mistake. I'm a little stupid sometimes, but I promise it won't happen again.\n\nI'm okay with any kind of punishment... just not this. This hurts more than anything else. It feels like arrows piercing my soul every single minute. Every moment that passes knowing you're not talking to me hurts so much.\n\nTiNi, pleaseee... you know it all. It reminds me of that time when we weren't talking, and I never, ever want us to go through that again. Please don't let anything like that happen again, i hate it.\n\nPlease na TiNi... maaf kardo na. I'll do anything for this maafi, bas aise baat band mat kiya karo. I don't have anything else to say except maafi maangne ke... please na TiNiiiii maaf kardo naa.\n\nYou know na... I LOVE YOU na TiNi ❤️";
+
+const secondQuestion = document.getElementById('secondQuestion');
+const finalYesBtn = document.getElementById('finalYesBtn');
+const ofcYesBtn = document.getElementById('ofcYesBtn');
+const finalText = document.getElementById('finalText');
+
+yesBtn.addEventListener('click', () => {
+  questionBox.style.display = 'none';
+
+  // Stage 1: a big wave of hearts, mixed in with several large ones
+  spawnHeartBurst(220);
+
+  // Stage 2: hundreds of flowers bloom, with one big pink rose + stem in the center
+  setTimeout(() => {
+    spawnFlowerField(100);
+    runRoseBloom(2800);
+  }, 1500);
+
+  // Stage 3: the message blooms in after the flowers finish
+  setTimeout(() => {
+    revealText.textContent = message;
+    reveal.classList.add('show');
+    reveal.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+    // Stage 4: the final question blooms in shortly after
+    setTimeout(() => {
+      secondQuestion.classList.add('show');
+      secondQuestion.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 1000);
+  }, 1500 + 2800);
+});
+
+function showFinalLove() {
+  secondQuestion.style.display = 'none';
+
+  // hundreds of small flowers bloom slowly, one by one
+  spawnFlowerField(180, { slow: true });
+
+  // the big final text appears once the flowers have finished blooming
+  setTimeout(() => {
+    finalText.classList.add('show');
+    finalText.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }, 4600);
+}
+finalYesBtn.addEventListener('click', showFinalLove);
+ofcYesBtn.addEventListener('click', showFinalLove);
+</script>
+</body>
+</html>
